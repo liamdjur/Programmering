@@ -79,6 +79,8 @@
         var gameOver = false;
         var score = 0; 
         var pipes = []; // array för att hålla alla rör
+        var gameSpeed = 3; // kollar hastigheten för speleyt
+    var collectedCoins = 0; // kollar hhur många mynt du har tagit
         pipes.push({x: 400, gap: 150,  topHeight: Math.floor(Math.random() * (250 - 50 + 1)) + 50, width: 60, scored: false}); // skapa ett rör som är randomiserat med hjälp av Math.floor och Math.random
 
     // använd Bird objektet i en funktion som ritar fåglen på skärmen
@@ -114,7 +116,7 @@
     for (var i = 0; i < coins.length; i++) {
         var coin = coins[i];
 
-        coin.x -= 3;
+        coin.x -= gameSpeed;
 
         if (!coin.collected) {
             // Kolla om fågeln samlar myntet
@@ -125,6 +127,11 @@
             if (distance < Bird.width / 2 + coin.radius) {
                 coin.collected = true;
                 score += 5;
+                collectedCoins++;
+
+             if (collectedCoins % 5 == 0) {
+                gameSpeed += 0.5; // öka hastigheten med 0.5 varje gång du samlat 5 mynt
+                 }
             }
 
             if (!coin.collected) {
@@ -162,7 +169,7 @@ function drawPipes() {
         rectangle(pipe.x + 5, bottomY, pipe.width - 10, totalHeight - bottomY, "#36b536");
         rectangle(pipe.x, bottomY, pipe.width, 25, "#228b22");
 
-        pipe.x -= 3;
+        pipe.x -= gameSpeed;
     }
 
     // Skapa nya rör med rätt avstånd
@@ -186,7 +193,7 @@ function createPipe() {
     var newPipe = {
         x: totalWidth,
         gap: 150,
-        topHeight: Math.floor(Math.random() * (250 - 50 + 1)) + 50,
+        topHeight: Math.floor(Math.random() * (450 - 50 + 1)) + 50,
         width: 60,
         scored: false
     };
@@ -225,7 +232,7 @@ function createPipe() {
 
             picture(backgroundX, 0, "https://img.magnific.com/free-vector/pixel-art-city-day-background-with-retro-buildings_107791-35592.jpg?semt=ais_hybrid&w=740&q=80", totalWidth, totalHeight);
             picture(backgroundX + totalWidth, 0, "https://img.magnific.com/free-vector/pixel-art-city-day-background-with-retro-buildings_107791-35592.jpg?semt=ais_hybrid&w=740&q=80", totalWidth, totalHeight);
-            backgroundX -= 3; // flytta bakgrunden åt vänster
+            backgroundX -= gameSpeed; // flytta bakgrunden åt vänster
             if (backgroundX <= -totalWidth) {
             backgroundX = 0;
         }
@@ -249,6 +256,8 @@ function createPipe() {
             text(20,70,30, "Time Played: " + Math.floor(gameTime / 1000) + "s", "black");
             gameTime += 33.33; // öka tiden med 1 varje gång update körs
             gameTime = Math.floor(gameTime); // avrunda tiden till närmaste heltal
+            text(300, 100, 30, "Coins: " + collectedCoins, "red");
+            text(300, 140, 30, "Speed: " + gameSpeed, "red");
 
             // använd space för att hoppa
             if (keyboard.space) {
